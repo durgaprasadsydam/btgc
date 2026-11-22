@@ -119,10 +119,6 @@
   .site-header.is-solid .logo-plate { @apply shadow-none; }
   .site-header .hdr-cta { @apply bg-white text-ink; }
   .site-header.is-solid .hdr-cta { @apply bg-ink text-white; }
-  .site-header .hdr-cta::after { @apply bg-signal; }
-  .site-header.is-solid .hdr-cta::after { @apply bg-signal; }
-  .site-header .hdr-cta { transition: color .4s; }
-  .site-header .hdr-cta:hover { @apply text-white; }
 
   .nav-link { @apply relative py-2 text-[0.92rem] font-medium; }
   .nav-link::after {
@@ -169,6 +165,10 @@
   /* Feature banner slider (flagship projects) */
   .banner-slide { @apply absolute inset-0 opacity-0; }
   .banner-slide.is-active { @apply opacity-100; }
+
+  /* Image reveal frames: photo always fills its box */
+  .img-reveal { @apply relative overflow-hidden; }
+  .img-reveal > img { @apply h-full w-full object-cover; }
 
   /* Cards */
   .service-card { @apply relative flex flex-col overflow-hidden rounded-[14px] bg-white; }
@@ -218,7 +218,7 @@
   .page-curtain { @apply pointer-events-none fixed inset-0 z-[100] bg-navy-950; transform: translateY(100%); }
 
   /* Back to top with scroll-progress fill (reference: half-filled circle) */
-  .to-top { @apply fixed right-5 bottom-24 z-40 grid h-12 w-12 place-items-center overflow-hidden rounded-full border border-ink/15 bg-white text-ink shadow-lg transition-opacity duration-500 sm:right-7; }
+  .to-top { @apply fixed right-6 bottom-[9.5rem] z-40 grid h-12 w-12 place-items-center overflow-hidden rounded-full border border-ink/15 bg-white text-ink shadow-lg transition-opacity duration-500 sm:right-7; }
   .to-top .to-top-fill { @apply absolute inset-x-0 bottom-0 bg-ink; height: var(--p, 0%); }
   .to-top svg { @apply relative mix-blend-difference text-white; }
 }
