@@ -505,44 +505,132 @@
     });
   };
 
-  /* ---------- Enquiry form (static: opens the visitor's email app) ---------- */
+  /* ---------- Enquiry form (emailed through Web3Forms) ---------- */
+  // Access keys are meant to be public. The Contact page form carries MAIN_ACCESS_KEY in its hidden
+  // "access_key" field (contact.html); the footer box below uses the same key from here.
+  const WEB3FORMS_URL = "https://api.web3forms.com/submit";
+  const MAIN_ACCESS_KEY = "63aeeac4-3998-4e4c-92bf-2fa7572160e8"; // sends to dp.uideveloper@gmail.com
+  // Free plan = one inbox per Web3Forms form. Paste the access key of the form that sends to
+  // info@btgcgroup.com here (after that address is verified in Web3Forms): each enquiry is then copied to it.
+  const EXTRA_ACCESS_KEYS = [
+    "",
+  ].filter(Boolean);
+
+  const postToWeb3Forms = async (data) => {
+    const response = await fetch(WEB3FORMS_URL, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: data,
+      signal: AbortSignal.timeout?.(20000),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.message || `HTTP ${response.status}`);
+  };
+
+  // Same enquiry through each extra inbox's key. A failure here is logged but never fails the visitor's submission.
+  const sendExtraCopies = async (data) => {
+    const results = await Promise.allSettled(EXTRA_ACCESS_KEYS.map((key) => {
+      const copy = new FormData();
+      for (const [name, value] of data.entries()) copy.append(name, value);
+      copy.set("access_key", key);
+      return postToWeb3Forms(copy);
+    }));
+    results.filter((r) => r.status === "rejected").forEach((r) => console.warn("Enquiry not delivered to an extra inbox:", r.reason));
+  };
+
   const initForm = () => {
     const form = $("#enquiry-form");
     if (!form) return;
     const status = $("[data-form-status]", form);
-    form.addEventListener("submit", (e) => {
+    const button = $("[type=submit]", form);
+    const label = $("[data-submit-label]", form);
+    const idleLabel = label.textContent;
+
+    const showStatus = (text, failed = false) => {
+      status.textContent = text;
+      status.classList.toggle("text-signal", failed);
+      status.classList.toggle("text-navy-700", !failed);
+      gsap.fromTo(status, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 });
+    };
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (button.disabled) return;
+      // Trim first, so a field holding only spaces does not pass "required"
+      $$("input[type=text], input[type=email], input[type=tel], textarea", form).forEach((el) => (el.value = el.value.trim()));
       if (!form.checkValidity()) { form.reportValidity(); return; }
-      const d = new FormData(form);
-      const to = form.dataset.email;
-      const subject = `Website enquiry — ${d.get("service") || "General"} — ${d.get("name")}`;
-      const body = [
-        `Name: ${d.get("name")}`,
-        `Company: ${d.get("company") || "-"}`,
-        `Email: ${d.get("email")}`,
-        `Phone: ${d.get("phone") || "-"}`,
-        `Service: ${d.get("service") || "-"}`,
-        "",
-        `${d.get("message")}`,
-      ].join("\n");
-      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      if (status) {
-        status.textContent = "Thank you — your email app should open with the enquiry ready to send.";
-        gsap.fromTo(status, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 });
+
+      const data = new FormData(form);
+      data.set("company", data.get("company") || "-");
+      data.set("phone", data.get("phone") || "-");
+      data.set("service", data.get("service") || "General enquiry");
+      data.set("subject", `Website enquiry — ${data.get("service")} — ${data.get("name")}`);
+      data.set("replyto", data.get("email"));
+
+      button.disabled = true;
+      label.textContent = "Sending…";
+      gsap.set(status, { autoAlpha: 0 });
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: data,
+          signal: AbortSignal.timeout?.(20000),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || `HTTP ${response.status}`);
+        await sendExtraCopies(data);
+        form.reset();
+        showStatus("Thank you — your enquiry has been sent. We will get back to you soon.");
+      } catch (error) {
+        // Keep what the visitor typed so they can retry
+        console.error("Enquiry form:", error);
+        showStatus("Sorry, your enquiry could not be sent. Please email info@btgcgroup.com or call +971 2 445 8010.", true);
+      } finally {
+        button.disabled = false;
+        label.textContent = idleLabel;
       }
     });
   };
 
   /* ---------- Footer "Keep in touch" quick enquiry ---------- */
-  $$("[data-quick-enquiry]").forEach((f) => f.addEventListener("submit", (e) => {
-    e.preventDefault();
+  $$("[data-quick-enquiry]").forEach((f) => {
     const input = $("input", f);
-    if (!input.checkValidity()) { input.reportValidity(); return; }
-    const subject = "Call-back request from the BTGC website";
-    const body = `Please contact me about a project.\n\nEmail: ${input.value}`;
-    window.location.href = `mailto:${f.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    const btn = $("button", f); btn.textContent = "Thank you ✓";
-  }));
+    const btn = $("button", f);
+    const note = f.nextElementSibling;
+    const idleLabel = btn.textContent;
+
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      input.value = input.value.trim();
+      if (!input.checkValidity()) { input.reportValidity(); return; }
+
+      const data = new FormData();
+      data.set("access_key", MAIN_ACCESS_KEY);
+      data.set("from_name", "BTGC Website");
+      data.set("subject", "Call-back request from the BTGC website");
+      data.set("email", input.value);
+      data.set("replyto", input.value);
+      data.set("message", "Please contact me about a project.");
+
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      try {
+        await postToWeb3Forms(data);
+        await sendExtraCopies(data);
+        f.reset();
+        btn.textContent = "Thank you ✓";
+        if (note) note.textContent = "Your request has been sent. Our team will get back to you within one working day.";
+      } catch (error) {
+        console.error("Call-back request:", error);
+        btn.textContent = idleLabel;
+        if (note) note.textContent = `Sorry, that didn’t send. Please try again or email ${f.dataset.email}.`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
 
   /* ---------- Misc ---------- */
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));

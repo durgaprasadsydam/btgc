@@ -138,16 +138,22 @@
     </div>
 
     <div class="lg:col-span-7">
-      <form id="enquiry-form" class="rounded-[2rem] bg-white p-7 shadow-[0_40px_80px_-40px_rgba(5,15,36,0.25)] sm:p-12" data-email="info@btgcgroup.com" novalidate data-reveal>
+      <form id="enquiry-form" class="rounded-[2rem] bg-white p-7 shadow-[0_40px_80px_-40px_rgba(5,15,36,0.25)] sm:p-12" action="https://api.web3forms.com/submit" method="post" data-reveal>
+        <!-- Web3Forms access key: enquiries are emailed to the address this key was created for (see README) -->
+        <input type="hidden" name="access_key" value="63aeeac4-3998-4e4c-92bf-2fa7572160e8">
+        <input type="hidden" name="from_name" value="BTGC Website">
+        <input type="hidden" name="subject" value="Website enquiry">
+        <!-- Spam trap: people never see this box, bots tick it -->
+        <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="flex items-center justify-between gap-4">
           <h3 class="font-display text-3xl font-bold tracking-tight">Request a quote</h3>
           <span class="hidden text-xs font-semibold tracking-[0.18em] text-steel uppercase sm:block">* Required</span>
         </div>
         <div class="mt-8 grid gap-7 sm:grid-cols-2">
-          <div class="field"><input id="f-name" name="name" type="text" placeholder=" " required autocomplete="name"><label for="f-name">Full name *</label></div>
-          <div class="field"><input id="f-company" name="company" type="text" placeholder=" " autocomplete="organization"><label for="f-company">Company</label></div>
-          <div class="field"><input id="f-email" name="email" type="email" placeholder=" " required autocomplete="email"><label for="f-email">Email *</label></div>
-          <div class="field"><input id="f-phone" name="phone" type="tel" placeholder=" " autocomplete="tel"><label for="f-phone">Phone</label></div>
+          <div class="field"><input id="f-name" name="name" type="text" placeholder=" " required maxlength="100" autocomplete="name"><label for="f-name">Full name *</label></div>
+          <div class="field"><input id="f-company" name="company" type="text" placeholder=" " maxlength="100" autocomplete="organization"><label for="f-company">Company</label></div>
+          <div class="field"><input id="f-email" name="email" type="email" placeholder=" " required maxlength="150" autocomplete="email"><label for="f-email">Email *</label></div>
+          <div class="field"><input id="f-phone" name="phone" type="tel" placeholder=" " maxlength="25" autocomplete="tel"><label for="f-phone">Phone</label></div>
           <div class="field sm:col-span-2">
             <select id="f-service" name="service" class="cursor-pointer appearance-none">
               <option value="">General enquiry</option><option>Interior & Fit-Out</option><option>Mechanical / HVAC</option><option>Electrical Works</option><option>Plumbing & Fire (PHE)</option><option>Civil Works</option><option>ELV / Low Current</option><option>Maintenance</option><option>Others</option>
@@ -155,13 +161,13 @@
             <label for="f-service">Service of interest</label>
             <span class="pointer-events-none absolute right-0 bottom-4 text-steel"><svg class="h-4 w-4 rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
           </div>
-          <div class="field sm:col-span-2"><textarea id="f-msg" name="message" rows="4" placeholder=" " required class="resize-none"></textarea><label for="f-msg">Tell us about your project *</label></div>
+          <div class="field sm:col-span-2"><textarea id="f-msg" name="message" rows="4" placeholder=" " required maxlength="2000" class="resize-none"></textarea><label for="f-msg">Tell us about your project *</label></div>
         </div>
         <label class="mt-8 flex items-start gap-3 text-sm text-ink/70">
-          <input type="checkbox" required class="mt-0.5 h-4 w-4 accent-signal"> I agree that BTGC may contact me about this enquiry.
+          <input type="checkbox" name="consent" value="Agreed" required class="mt-0.5 h-4 w-4 accent-signal"> I agree that BTGC may contact me about this enquiry.
         </label>
         <div class="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <button type="submit" class="btn btn-primary" data-magnetic>Send enquiry <span class="btn-arrow"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+          <button type="submit" class="btn btn-primary shrink-0" data-magnetic><span data-submit-label>Send enquiry</span> <span class="btn-arrow"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
           <p class="text-sm text-navy-700 opacity-0" data-form-status role="status" aria-live="polite"></p>
         </div>
       </form>

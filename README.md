@@ -42,9 +42,17 @@ These placeholders appear in every page:
 Use find-and-replace across all `.html` files.
 
 ## Enquiry form
-This is a static site, so the form opens the visitor's email app with the enquiry pre-filled,
-addressed to the `data-email` value on `<form id="enquiry-form">`. To receive submissions
-directly instead, point the form at a service such as Formspree, Web3Forms or Netlify Forms.
+The form on `contact.html` is emailed through [Web3Forms](https://web3forms.com), so no server code is needed.
+
+1. On web3forms.com, create an access key for the email address that should receive enquiries.
+2. In `contact.html`, replace `YOUR_WEB3FORMS_ACCESS_KEY` with that key.
+3. Send a test enquiry, and check the spam folder if it does not show up in the inbox.
+
+To change who receives enquiries, create a key for the new address and replace the old one.
+The submit logic is `initForm` in `assets/js/main.js`.
+
+The footer "Request a call" box on every page still opens the visitor's email app,
+addressed to its `data-email` value.
 
 ## Animation hooks (assets/js/main.js)
 Add these attributes to any element:
